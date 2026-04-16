@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anty-FOMO · Enklawa namysłu</title>
+  <meta name="description" content="Krótka, poetycka gra przeglądarkowa o sztuce pomijania informacyjnego zgiełku.">
+  <meta name="theme-color" content="#2d4a3e">
+  <meta property="og:title" content="Anty-FOMO · Enklawa namysłu">
+  <meta property="og:description" content="Ćwiczenie z uważnego niebrania udziału w wyścigu, którego nie wybraliśmy.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Archivo+Black&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment: #f4ecd8;
+      --parchment-deep: #ece2c7;
+      --moss: #2d4a3e;
+      --moss-deep: #1e3428;
+      --ink: #1a1814;
+      --amber: #c77d3e;
+      --amber-soft: #e8a769;
+      --terracotta: #a85a3e;
+      --sage: #6b8269;
+      --shadow: rgba(26, 24, 20, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--parchment);
+      color: var(--ink);
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(199, 125, 62, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(45, 74, 62, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(168, 90, 62, 0.03) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          rgba(26, 24, 20, 0.008) 1px,
+          transparent 2px,
+          transparent 4px
+        );
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.5;
+    }
+
+    .frame {
+      position: fixed;
+      inset: 24px;
+      border: 1px solid rgba(45, 74, 62, 0.25);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .frame::before,
+    .frame::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--moss);
+    }
+
+    .frame::before {
+      top: -8px;
+      left: -8px;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    .frame::after {
+      bottom: -8px;
+      right: -8px;
+      border-left: none;
+      border-top: none;
+    }
+
+    header {
+      position: fixed;
+      top: 48px;
+      left: 48px;
+      right: 48px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    .institution {
+      font-family: 'Fraunces', serif;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--moss);
+      font-weight: 500;
+    }
+
+    .institution span {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: var(--sage);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    .chapter {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--moss);
+      text-align: right;
+    }
+
+    .chapter em {
+      font-style: normal;
+      font-weight: 500;
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 2px;
+    }
+
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      background: var(--parchment);
+      padding: 0 32px;
+      transition: opacity 1.2s ease-out, visibility 1.2s;
+    }
+
+    .start-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ornament {
+      font-family: 'Fraunces', serif;
+      font-size: 32px;
+      color: var(--amber);
+      letter-spacing: 0.5em;
+      margin-bottom: 32px;
+      opacity: 0.7;
+    }
+
+    .start-screen h1 {
+      font-family: 'Fraunces', serif;
+      font-weight: 300;
+      font-size: clamp(40px, 7vw, 88px);
+      letter-spacing: -0.02em;
+      text-align: center;
+      line-height: 0.95;
+      color: var(--moss-deep);
+      margin-bottom: 8px;
+    }
+
+    .start-screen h1 em {
+      font-style: italic;
+      color: var(--terracotta);
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--moss);
+      margin-top: 24px;
+      text-align: center;
+      max-width: 560px;
+      line-height: 1.5;
+      opacity: 0.85;
+    }
+
+    .rules {
+      font-family: 'Lora', serif;
+      font-size: 14px;
+      color: var(--ink);
+      margin-top: 48px;
+      max-width: 500px;
+      line-height: 1.7;
+      text-align: center;
+      opacity: 0.75;
+    }
+
+    .rules strong {
+      color: var(--terracotta);
+      font-weight: 500;
+    }
+
+    .start-btn {
+      margin-top: 56px;
+      padding: 16px 48px;
+      background: transparent;
+      border: 1px solid var(--moss);
+      color: var(--moss);
+      font-family: 'Fraunces', serif;
+      font-size: 14px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .start-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--moss);
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .start-btn span {
+      position: relative;
+      z-index: 1;
+      transition: color 0.5s;
+    }
+
+    .start-btn:hover::before,
+    .start-btn:focus-visible::before {
+      transform: translateY(0);
+    }
+
+    .start-btn:hover span,
+    .start-btn:focus-visible span {
+      color: var(--parchment);
+    }
+
+    .start-btn:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 4px;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      font-family: 'Archivo Black', sans-serif;
+      padding: 14px 22px;
+      border-radius: 100px;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px var(--shadow);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s;
+      will-change: transform;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bubble::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      filter: blur(20px);
+      opacity: 0.4;
+      z-index: -1;
+    }
+
+    .bubble:hover {
+      transform: scale(1.08) rotate(-2deg);
+    }
+
+    .bubble.clicked {
+      animation: burst 0.5s ease-out forwards;
+    }
+
+    @keyframes burst {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3) rotate(10deg); opacity: 0.8; }
+      100% { transform: scale(0.2) rotate(180deg); opacity: 0; }
+    }
+
+    .bubble.style-1 { background: #e8554e; color: white; }
+    .bubble.style-2 { background: #f4a261; color: #3d2817; }
+    .bubble.style-3 { background: #2a9d8f; color: white; }
+    .bubble.style-4 { background: #e76f51; color: white; }
+    .bubble.style-5 { background: #264653; color: #f4ecd8; }
+    .bubble.style-6 { background: #f4ecd8; color: #e8554e; border: 2px solid #e8554e; }
+    .bubble.style-7 { background: #d4a373; color: #3d2817; }
+    .bubble.style-8 { background: #8e3b46; color: #f4ecd8; }
+
+    .click-note {
+      position: absolute;
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--terracotta);
+      pointer-events: none;
+      animation: floatUp 1.5s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(0); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-40px); }
+    }
+
+    .calm {
+      position: fixed;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 2.5s ease-in, visibility 2.5s;
+      z-index: 40;
+      background: radial-gradient(ellipse at center, #f8f1dd 0%, #ece2c7 60%, #d9ccae 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 0 48px;
+    }
+
+    .calm.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .window-scene {
+      position: relative;
+      width: min(520px, 85vw);
+      height: min(360px, 50vh);
+      background: linear-gradient(180deg, #b8d4d0 0%, #d4c9a8 45%, #c9a876 100%);
+      border-radius: 260px 260px 8px 8px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 60px rgba(45, 74, 62, 0.2),
+        0 20px 60px rgba(26, 24, 20, 0.2);
+    }
+
+    .window-scene::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(45, 74, 62, 0.6);
+      z-index: 3;
+    }
+
+    .window-scene::after {
+      content: '';
+      position: absolute;
+      top: 45%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(45, 74, 62, 0.6);
+      z-index: 3;
+    }
+
+    .window-frame {
+      position: absolute;
+      inset: -12px;
+      border: 12px solid #6b4a2b;
+      border-radius: 272px 272px 12px 12px;
+      box-shadow:
+        inset 0 0 0 2px rgba(26, 24, 20, 0.2),
+        0 0 0 2px rgba(26, 24, 20, 0.15);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 248, 232, 0.8);
+      border-radius: 100px;
+      filter: blur(2px);
+      animation: drift linear infinite;
+    }
+
+    .cloud-1 {
+      width: 180px;
+      height: 40px;
+      top: 15%;
+      left: -200px;
+      animation-duration: 80s;
+    }
+
+    .cloud-2 {
+      width: 120px;
+      height: 28px;
+      top: 28%;
+      left: -150px;
+      animation-duration: 120s;
+      animation-delay: -30s;
+      opacity: 0.7;
+    }
+
+    .cloud-3 {
+      width: 240px;
+      height: 50px;
+      top: 8%;
+      left: -260px;
+      animation-duration: 150s;
+      animation-delay: -60s;
+      opacity: 0.5;
+    }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 300px)); }
+    }
+
+    .tree {
+      position: absolute;
+      bottom: 0;
+      right: 8%;
+      width: 180px;
+      height: 200px;
+      z-index: 2;
+      animation: sway 8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-1deg); }
+      50% { transform: rotate(1deg); }
+    }
+
+    .hill {
+      position: absolute;
+      bottom: 0;
+      left: -20%;
+      right: -20%;
+      height: 35%;
+      background: linear-gradient(180deg, #5a7a5e 0%, #3d5a45 100%);
+      border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+      z-index: 1;
+    }
+
+    .sun {
+      position: absolute;
+      top: 20%;
+      left: 25%;
+      width: 60px;
+      height: 60px;
+      background: radial-gradient(circle, #f4e4a8 0%, #e8a769 70%, transparent 100%);
+      border-radius: 50%;
+      filter: blur(1px);
+      opacity: 0.8;
+    }
+
+    .quote-container {
+      margin-top: 56px;
+      max-width: 540px;
+      text-align: center;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .quote {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: clamp(20px, 2.8vw, 28px);
+      color: var(--moss-deep);
+      line-height: 1.4;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+      font-weight: 300;
+    }
+
+    .quote.visible {
+      opacity: 1;
+    }
+
+    .quote-attribution {
+      font-family: 'Fraunces', serif;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-top: 20px;
+      opacity: 0;
+      transition: opacity 2s ease-in-out 0.5s;
+      font-style: normal;
+    }
+
+    .quote-attribution.visible {
+      opacity: 0.7;
+    }
+
+    .ornament-small {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      color: var(--amber);
+      letter-spacing: 0.5em;
+      margin-top: 40px;
+      opacity: 0.5;
+    }
+
+    .return-btn {
+      position: fixed;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: transparent;
+      border: none;
+      color: var(--moss);
+      font-family: 'Fraunces', serif;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 12px 24px;
+      opacity: 0;
+      transition: opacity 1s ease-in 3s;
+    }
+
+    .return-btn.visible {
+      opacity: 0.6;
+    }
+
+    .return-btn:hover,
+    .return-btn:focus-visible {
+      opacity: 1;
+    }
+
+    .return-btn:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 4px;
+    }
+
+    .return-btn::before {
+      content: '← ';
+    }
+
+    .footer-credit {
+      position: fixed;
+      bottom: 48px;
+      right: 48px;
+      font-family: 'Fraunces', serif;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sage);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0.6;
+      text-align: right;
+    }
+
+    .footer-credit em {
+      display: block;
+      font-style: italic;
+      text-transform: none;
+      letter-spacing: 0.05em;
+      font-size: 11px;
+      color: var(--moss);
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .meter {
+      position: fixed;
+      bottom: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .meter-label {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 11px;
+      color: var(--moss);
+      opacity: 0.5;
+      z-index: 20;
+      letter-spacing: 0.1em;
+    }
+
+    .meter-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--moss);
+      opacity: 0.2;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .meter-dot.filled {
+      opacity: 1;
+      background: var(--amber);
+      transform: scale(1.2);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 640px) {
+      header { top: 32px; left: 24px; right: 24px; }
+      .frame { inset: 12px; }
+      .footer-credit { bottom: 32px; right: 24px; }
+      .meter, .meter-label { display: none !important; }
+      .chapter { display: none; }
+      .bubble { font-size: 12px; padding: 10px 16px; }
+      .calm { padding: 0 24px; }
+      .quote-container { margin-top: 40px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame" aria-hidden="true"></div>
+
+  <header aria-hidden="true">
+    <div class="institution">
+      WSB Merito Wrocław
+      <span>Enklawa Namysłu · MMXXVI</span>
+    </div>
+    <div class="chapter" id="chapter">
+      <em>Ćwiczenie I</em>
+      Sztuka pomijania
+    </div>
+  </header>
+
+  <main>
+    <section class="start-screen" id="startScreen" aria-labelledby="gameTitle">
+      <div class="ornament" aria-hidden="true">❦</div>
+      <h1 id="gameTitle">Anty-<em>FOMO</em></h1>
+      <p class="subtitle">Ćwiczenie z uważnego niebrania udziału w wyścigu, którego nie wybraliśmy.</p>
+      <p class="rules">
+        Po ekranie przelatywać będą bąbelki z napisami o nowych narzędziach, przełomach, trendach.<br>
+        Możesz je klikać. <strong>Nie musisz.</strong><br>
+        Nagroda czeka na tych, którzy wytrzymają.
+      </p>
+      <button class="start-btn" id="startBtn" type="button" aria-label="Rozpocznij ćwiczenie">
+        <span>Rozpocznij ćwiczenie</span>
+      </button>
+    </section>
+
+    <section class="stage" id="stage" aria-label="Scena gry"></section>
+
+    <div class="meter-label" id="meterLabel" style="display:none">twoja cisza</div>
+    <div class="meter" id="meter" style="display:none" aria-hidden="true">
+      <div class="meter-dot"></div>
+      <div class="meter-dot"></div>
+      <div class="meter-dot"></div>
+      <div class="meter-dot"></div>
+      <div class="meter-dot"></div>
+    </div>
+
+    <section class="calm" id="calm" aria-live="polite">
+      <div class="window-scene" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="hill"></div>
+        <svg class="tree" viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="82" y="130" width="16" height="70" fill="#3d2817"/>
+          <circle cx="90" cy="90" r="55" fill="#4a6b4e"/>
+          <circle cx="65" cy="105" r="40" fill="#3d5a45"/>
+          <circle cx="115" cy="100" r="42" fill="#5a7a5e"/>
+          <circle cx="90" cy="70" r="35" fill="#6b8b6e"/>
+        </svg>
+        <div class="window-frame"></div>
+      </div>
+
+      <div class="quote-container">
+        <p class="quote" id="quote"></p>
+        <p class="quote-attribution" id="quoteAttribution"></p>
+      </div>
+
+      <div class="ornament-small" aria-hidden="true">❦ · ❦ · ❦</div>
+
+      <button class="return-btn" id="returnBtn" type="button">wrócić do zgiełku</button>
+    </section>
+  </main>
+
+  <footer class="footer-credit" aria-hidden="true">
+    Newsletter WSB Merito Wrocław
+    <em>krzemologia stosowana</em>
+  </footer>
+
+  <noscript>
+    <div style="position:fixed; inset:auto 16px 16px 16px; z-index:100; background:#fff5e8; color:#1a1814; border:1px solid #a85a3e; padding:12px 16px; font-family:Georgia,serif;">
+      Ta strona potrzebuje włączonego JavaScriptu, żeby gra działała.
+    </div>
+  </noscript>
+
+  <script>
+    const fomoTexts = [
+      "Nowy GPT-6 już tu!",
+      "Przełom w Geminim 3.0!",
+      "Musisz to znać!",
+      "Już 100M użytkowników!",
+      "Rewolucja w AI!",
+      "Claude Opus 5 drops!",
+      "Zostaniesz w tyle!",
+      "Sprawdź TERAZ!",
+      "Top 10 narzędzi AI 2026",
+      "Agent, który zmieni twoje życie",
+      "Tydzień w AI — podsumowanie",
+      "Nowy benchmark pobity!",
+      "Koniec epoki dyplomów",
+      "Wirusowy wątek na X",
+      "Musisz testować codziennie",
+      "AI w edukacji — co nowego?",
+      "Hype cycle trwa!",
+      "Pobierz, zanim zniknie",
+      "10 000 lajków w godzinę",
+      "Webinar: Jak nadążyć?",
+      "Trend week: AI agents",
+      "Must-read tego tygodnia",
+      "Niezbędna wtyczka",
+      "Guru AI mówi…",
+      "5 rzeczy, których NIE robisz",
+      "OpenAI ogłasza…",
+      "Musisz dziś to przeczytać!",
+      "Już za późno?",
+      "Hot take na X",
+      "Nowy model bije wszystkie!"
+    ];
+
+    const clickResponses = ["ach", "znowu", "i co z tego", "przeleciało", "szumi", "kolejne", "mija"];
+
+    const quotes = [
+      { text: "Nie musisz tego klikać.", by: "" },
+      { text: "Oddech to też decyzja.", by: "" },
+      { text: "Namysł ma swój czas — i nie jest to czas algorytmu.", by: "" },
+      { text: "Uniwersytet jest także miejscem ciszy.", by: "" },
+      { text: "Twój rytm wystarczy.", by: "" },
+      { text: "To, że coś pomijasz, nie znaczy, że przegrywasz.", by: "" },
+      { text: "Odpoczynek to część pracy umysłowej, nie jej przeciwieństwo.", by: "" },
+      { text: "Najlepsze myśli przychodzą, gdy przestajemy ich szukać.", by: "" },
+      { text: "Panika nie jest strategią.", by: "" },
+      { text: "Można puścić mimo uszu.", by: "" },
+      { text: "Nie wszystko, co głośne, jest ważne.", by: "" },
+      { text: "Gotowość na zmiany zaczyna się od spokoju, nie od pośpiechu.", by: "" }
+    ];
+
+    const SILENCE_DURATION = 20000;
+
+    const stage = document.getElementById('stage');
+    const startScreen = document.getElementById('startScreen');
+    const startBtn = document.getElementById('startBtn');
+    const meter = document.getElementById('meter');
+    const meterLabel = document.getElementById('meterLabel');
+    const calm = document.getElementById('calm');
+    const chapter = document.getElementById('chapter');
+    const quoteEl = document.getElementById('quote');
+    const attrEl = document.getElementById('quoteAttribution');
+    const returnBtn = document.getElementById('returnBtn');
+
+    let gameRunning = false;
+    let silenceTimer = null;
+    let bubbleInterval = null;
+    let meterInterval = null;
+    let quoteInterval = null;
+    let calmShowTimer = null;
+    let returnBtnTimer = null;
+    let restartTimer = null;
+
+    function clearGameplayTimers() {
+      clearTimeout(silenceTimer);
+      clearTimeout(calmShowTimer);
+      clearTimeout(returnBtnTimer);
+      clearTimeout(restartTimer);
+      clearInterval(bubbleInterval);
+      clearInterval(meterInterval);
+      clearInterval(quoteInterval);
+    }
+
+    function removeAllBubbles() {
+      document.querySelectorAll('.bubble').forEach((bubble) => bubble.remove());
+    }
+
+    function resetMeterDots() {
+      document.querySelectorAll('.meter-dot').forEach((dot) => dot.classList.remove('filled'));
+    }
+
+    function startGame() {
+      clearGameplayTimers();
+      removeAllBubbles();
+
+      startScreen.classList.add('hidden');
+      meter.style.display = 'flex';
+      meterLabel.style.display = 'block';
+      meter.style.opacity = '1';
+      meterLabel.style.opacity = '1';
+      calm.classList.remove('visible');
+      returnBtn.classList.remove('visible');
+
+      restartTimer = setTimeout(() => {
+        gameRunning = true;
+        resetSilence();
+        spawnInitialBubbles();
+        bubbleInterval = setInterval(() => {
+          if (gameRunning && document.querySelectorAll('.bubble').length < 7) {
+            spawnBubble();
+          }
+        }, 1800);
+      }, 600);
+    }
+
+    function spawnInitialBubbles() {
+      for (let i = 0; i < 3; i += 1) {
+        setTimeout(() => spawnBubble(), i * 400);
+      }
+    }
+
+    function spawnBubble() {
+      if (!gameRunning) return;
+
+      const bubble = document.createElement('button');
+      bubble.type = 'button';
+      bubble.className = 'bubble style-' + (Math.floor(Math.random() * 8) + 1);
+      bubble.textContent = fomoTexts[Math.floor(Math.random() * fomoTexts.length)];
+      bubble.setAttribute('aria-label', bubble.textContent);
+
+      const side = Math.floor(Math.random() * 4);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let startX;
+      let startY;
+      let endX;
+      let endY;
+
+      switch (side) {
+        case 0:
+          startX = Math.random() * vw;
+          startY = -100;
+          endX = Math.random() * vw;
+          endY = vh + 100;
+          break;
+        case 1:
+          startX = vw + 100;
+          startY = Math.random() * vh;
+          endX = -300;
+          endY = Math.random() * vh;
+          break;
+        case 2:
+          startX = Math.random() * vw;
+          startY = vh + 100;
+          endX = Math.random() * vw;
+          endY = -100;
+          break;
+        default:
+          startX = -300;
+          startY = Math.random() * vh;
+          endX = vw + 100;
+          endY = Math.random() * vh;
+          break;
+      }
+
+      bubble.style.left = startX + 'px';
+      bubble.style.top = startY + 'px';
+
+      const rotation = (Math.random() - 0.5) * 8;
+      bubble.style.transform = `rotate(${rotation}deg)`;
+
+      stage.appendChild(bubble);
+
+      const duration = 8000 + Math.random() * 6000;
+      const startTime = performance.now();
+
+      function animate(time) {
+        if (!bubble.isConnected || bubble.classList.contains('clicked') || !gameRunning) return;
+
+        const elapsed = time - startTime;
+        const progress = elapsed / duration;
+
+        if (progress >= 1) {
+          bubble.remove();
+          return;
+        }
+
+        const x = startX + (endX - startX) * progress;
+        const y = startY + (endY - startY) * progress;
+        const wiggle = Math.sin(elapsed / 500) * 15;
+
+        bubble.style.left = x + 'px';
+        bubble.style.top = (y + wiggle) + 'px';
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+      bubble.addEventListener('click', (event) => handleBubbleClick(event, bubble));
+    }
+
+    function handleBubbleClick(event, bubble) {
+      if (bubble.classList.contains('clicked')) return;
+
+      bubble.classList.add('clicked');
+
+      const note = document.createElement('div');
+      note.className = 'click-note';
+      note.textContent = clickResponses[Math.floor(Math.random() * clickResponses.length)];
+      note.style.left = event.clientX + 'px';
+      note.style.top = event.clientY + 'px';
+      document.body.appendChild(note);
+
+      setTimeout(() => note.remove(), 1500);
+      setTimeout(() => bubble.remove(), 500);
+
+      resetSilence();
+    }
+
+    function resetSilence() {
+      clearTimeout(silenceTimer);
+      clearInterval(meterInterval);
+
+      resetMeterDots();
+
+      let filledCount = 0;
+      meterInterval = setInterval(() => {
+        filledCount += 1;
+        const dots = document.querySelectorAll('.meter-dot');
+        if (filledCount <= dots.length) {
+          dots[filledCount - 1].classList.add('filled');
+        }
+      }, SILENCE_DURATION / 5);
+
+      silenceTimer = setTimeout(() => {
+        enterCalm();
+      }, SILENCE_DURATION);
+    }
+
+    function enterCalm() {
+      gameRunning = false;
+      clearTimeout(silenceTimer);
+      clearInterval(bubbleInterval);
+      clearInterval(meterInterval);
+
+      document.querySelectorAll('.bubble').forEach((bubble) => {
+        bubble.style.transition = 'opacity 1.5s';
+        bubble.style.opacity = '0';
+        setTimeout(() => bubble.remove(), 1500);
+      });
+
+      meter.style.opacity = '0';
+      meterLabel.style.opacity = '0';
+      chapter.innerHTML = '<em>Ćwiczenie II</em>Cisza po zgiełku';
+
+      calmShowTimer = setTimeout(() => {
+        calm.classList.add('visible');
+        startQuoteRotation();
+
+        returnBtnTimer = setTimeout(() => {
+          returnBtn.classList.add('visible');
+        }, 4000);
+      }, 800);
+    }
+
+    function startQuoteRotation() {
+      clearInterval(quoteInterval);
+
+      const shuffled = [...quotes].sort(() => Math.random() - 0.5);
+      let idx = 0;
+
+      function showNext() {
+        quoteEl.classList.remove('visible');
+        attrEl.classList.remove('visible');
+
+        setTimeout(() => {
+          const q = shuffled[idx % shuffled.length];
+          quoteEl.textContent = '„' + q.text + '”';
+          attrEl.textContent = q.by;
+          quoteEl.classList.add('visible');
+          if (q.by) attrEl.classList.add('visible');
+          idx += 1;
+        }, 1500);
+      }
+
+      showNext();
+      quoteInterval = setInterval(showNext, 7000);
+    }
+
+    function returnToChaos() {
+      clearInterval(quoteInterval);
+      clearTimeout(calmShowTimer);
+      clearTimeout(returnBtnTimer);
+
+      calm.classList.remove('visible');
+      returnBtn.classList.remove('visible');
+      meter.style.opacity = '1';
+      meterLabel.style.opacity = '1';
+      chapter.innerHTML = '<em>Ćwiczenie I</em>Sztuka pomijania';
+
+      restartTimer = setTimeout(() => {
+        gameRunning = true;
+        resetSilence();
+        spawnInitialBubbles();
+        bubbleInterval = setInterval(() => {
+          if (gameRunning && document.querySelectorAll('.bubble').length < 7) {
+            spawnBubble();
+          }
+        }, 1800);
+      }, 2000);
+    }
+
+    startBtn.addEventListener('click', startGame);
+    returnBtn.addEventListener('click', returnToChaos);
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.key === 'Enter' || event.key === ' ') && !gameRunning && !startScreen.classList.contains('hidden')) {
+        event.preventDefault();
+        startGame();
+      }
+
+      if (event.key === 'Escape' && calm.classList.contains('visible')) {
+        event.preventDefault();
+        returnToChaos();
+      }
+    });
+  </script>
+</body>
+</html>
